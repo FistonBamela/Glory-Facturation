@@ -113,12 +113,20 @@ details[open] summary{margin-bottom:12px}
 .modal-box{background:var(--panel); border-radius:12px; padding:14px; max-width:620px; width:100%; max-height:100%; overflow:auto; display:flex; flex-direction:column; gap:10px}
 .modal-box img{width:100%; border:1px solid var(--line); border-radius:6px}
 #exportHost{position:fixed; left:-10000px; top:0; width:794px}
+.busy{display:flex; flex-direction:column; align-items:center; gap:12px; padding:24px; color:var(--ink)}
+.spin{width:34px; height:34px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--red); animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc table.ptable{width:100%}
+.doc table.ptable > thead > tr > td, .doc table.ptable > tfoot > tr > td, .doc table.ptable > tbody > tr > td{padding:0 !important; border:0 !important; background:none !important}
+.doc table.ptable > tbody > tr{break-inside:auto; page-break-inside:auto}
 #printHost{display:none}
 @media print{
   @page{size:A4; margin:0}
   body > *{display:none !important}
   #printHost{display:block !important}
-  #printHost .doc{box-shadow:none}
+  #printHost .doc{box-shadow:none; width:100%; min-height:0}
+  #printHost .doc > .band{position:fixed; top:0; left:0; right:0}
+  #printHost .doc > .ft{position:fixed; bottom:0; left:0; right:0}
   html,body{background:#fff !important}
   :root{padding:0 !important}
 }
@@ -126,9 +134,9 @@ details[open] summary{margin-bottom:12px}
 /* ===== Documents (papier : couleurs fixes, identiques en clair et sombre) ===== */
 .doc{width:794px; min-height:1123px; background:#fff; color:#1A1F3D; font-family:var(--f-ui); font-size:12.5px; position:relative; display:flex; flex-direction:column; -webkit-print-color-adjust:exact; print-color-adjust:exact}
 .doc .band{height:10px; background:linear-gradient(90deg,#D63A2F 0 30%,#1D2A7A 30% 100%)}
-.doc .in{padding:34px 48px 28px; display:flex; flex-direction:column; gap:22px; flex:1}
+.doc .in{padding:28px 48px 18px; display:flex; flex-direction:column; gap:16px; flex:1}
 .doc .hd{display:flex; justify-content:space-between; gap:24px; align-items:flex-start}
-.doc .hd img{width:220px; height:auto; display:block}
+.doc .hd img{width:200px; height:auto; display:block}
 .doc .ag{margin-top:8px; font-size:11.5px; color:#4A5072; line-height:1.55}
 .doc .ag b{color:#1D2A7A; font-size:12.5px}
 .doc .ttl{text-align:right}
@@ -147,7 +155,7 @@ details[open] summary{margin-bottom:12px}
 .doc thead th.r, .doc td.r{text-align:right; white-space:nowrap}
 .doc td.nw{white-space:nowrap}
 .doc thead th.c, .doc td.c{text-align:center}
-.doc tbody td{padding:10px; border-bottom:1px solid #E7E9F3; vertical-align:top}
+.doc tbody td{padding:8px 10px; border-bottom:1px solid #E7E9F3; vertical-align:top}
 .doc tbody tr:nth-child(even) td{background:#FAFBFE}
 .doc tr{page-break-inside:avoid; break-inside:avoid}
 .doc .ds{font-weight:600}
@@ -167,10 +175,10 @@ details[open] summary{margin-bottom:12px}
 .doc .sums .big{background:#1D2A7A; color:#fff; font-weight:700; font-size:15px; border-radius:6px; padding:10px; margin:4px 0}
 .doc .sums .due{color:#D63A2F; font-weight:700; border-top:1px solid #E1E4F0}
 .doc .note{font-size:11.5px; color:#4A5072; background:#FFF4F2; border-left:3px solid #D63A2F; padding:8px 12px; border-radius:4px}
-.doc .sig{display:flex; justify-content:space-between; gap:24px; margin-top:auto; padding-top:16px; break-inside:avoid}
-.doc .sig > div{width:250px; text-align:center; font-size:11.5px; color:#4A5072}
-.doc .sig .lineS{height:96px; border-bottom:1px solid #B9BED6; margin-bottom:6px; position:relative}
-.doc .mark{position:absolute; left:50%; bottom:-26px; z-index:3; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none}
+.doc .sig{display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding-top:2px; break-inside:avoid; page-break-inside:avoid}
+.doc .sbox{width:260px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font-size:11.5px; color:#4A5072; position:relative}
+.doc .sbox .space{height:70px; width:100%; position:relative}
+.doc .mark{position:relative; z-index:3; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; max-width:none}
 .doc .mark:active{cursor:grabbing}
 .doc .mark img{width:100%; display:block; pointer-events:none; -webkit-user-drag:none}
 .doc .mark:hover{outline:1px dashed #9AA0BC; outline-offset:2px}
@@ -369,7 +377,8 @@ details[open] summary{margin-bottom:12px}
 <div class="modal" id="modal" hidden>
   <div class="modal-box">
     <strong id="modalTitle">Image</strong>
-    <p class="hint" style="margin:0">Appui long sur l'image pour l'enregistrer ou la partager sur WhatsApp.</p>
+    <div class="busy" id="modalBusy" hidden><div class="spin"></div><span>Un instant…</span></div>
+    <p class="hint" style="margin:0" id="modalHint">Appui long sur l'image pour l'enregistrer ou la partager sur WhatsApp.</p>
     <img id="modalImg" alt="Document en image">
     <button type="button" class="btn" id="modalClose">Fermer</button>
   </div>
@@ -394,7 +403,7 @@ let agency = Object.assign({}, AG_DEFAULT, store.get('gt_agency', {}));
 const DEF_MARK = '';
 let SIG = store.get('gt_sig', '');
 let STP = store.get('gt_stamp', null); if(STP===null) STP = DEF_MARK;
-const MARK0 = {dx:0, dy:0, w:230};
+const MARK0 = {dx:0, dy:0, w:200};
 const markDefault = () => Object.assign({}, MARK0, store.get('gt_markPos', {}));
 
 let uid = 1;
@@ -492,14 +501,19 @@ function addDays(d, n){ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()+N
 function markHtml(m, ctx){
   if(!STP) return '';
   m = m || markDefault();
-  return `<div class="mark" data-ctx="${ctx}" style="width:${m.w}px; transform:translate(calc(-50% + ${m.dx}px), ${m.dy}px)" title="Glisser pour déplacer"><span class="mark-hint no-export">Glisser pour déplacer</span><img src="${STP}" alt="Cachet et signature"><button type="button" class="mark-x no-export" data-mx="${ctx}" aria-label="Retirer le cachet">×</button></div>`;
+  return `<div class="mark" data-ctx="${ctx}" style="width:${m.w}px; transform:translate(${m.dx}px, ${m.dy}px)" title="Glisser pour déplacer"><span class="mark-hint no-export">Glisser pour déplacer</span><img src="${STP}" alt="Cachet et signature"><button type="button" class="mark-x no-export" data-mx="${ctx}" aria-label="Retirer le cachet">×</button></div>`;
+}
+function sigPair(leftLabel, on, mark, ctx, rightLabel, sigLeft){
+  const hasMark = on && STP;
+  const left = `<div class="sbox"><div class="space">${sigLeft && SIG ? `<img class="sign" src="${SIG}" alt="">` : ''}</div><span>${leftLabel}</span></div>`;
+  const right = hasMark
+    ? `<div class="sbox">${!sigLeft && SIG ? `<div class="space" style="position:absolute; inset:auto 0 0 0"><img class="sign" src="${SIG}" alt=""></div>` : ''}${markHtml(mark, ctx)}${rightLabel && ctx==='rep' ? `<span>${rightLabel}</span>` : ''}</div>`
+    : `<div class="sbox"><div class="space">${on && !sigLeft && SIG ? `<img class="sign" src="${SIG}" alt="">` : ''}</div><span>${rightLabel}</span></div>`;
+  return `<div class="sig">${left}${right}</div>`;
 }
 function sigBlock(D){
   const on = D.sign !== false;
-  return `<div class="sig">
-    <div><div class="lineS"></div>Signature du client</div>
-    <div><div class="lineS">${on && SIG ? `<img class="sign" src="${SIG}" alt="">` : ''}${on ? markHtml(D.mark, 'inv') : ''}</div>${on && STP ? '' : `Pour ${esc(agency.name.split(' ').slice(0,2).join(' '))}, cachet et signature`}</div>
-  </div>`;
+  return sigPair('Signature du client', on, D.mark, 'inv', `Pour ${esc(agency.name.split(' ').slice(0,2).join(' '))}, cachet et signature`, false);
 }
 function headBlock(titleHtml, metaHtml, cls){
   const ag = agency;
@@ -511,7 +525,8 @@ function headBlock(titleHtml, metaHtml, cls){
       <div class="ttl"><h3 class="${cls||''}">${titleHtml}</h3><div class="meta">${metaHtml}</div></div>
     </div>`;
 }
-const FOOT = () => `<div class="ft"><span><b>Billets d'avion</b> · national et international · <b>Transfert de colis</b> partout en RDC</span><span>${esc(agency.tel)}</span></div>`;
+const nowStr = () => { const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} à ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const FOOT = () => `<div class="ft"><span><b>Billets d'avion</b> · national et international · <b>Transfert de colis</b> partout en RDC</span><span>${esc(agency.tel)} · Édité le <span class="ft-time">${nowStr()}</span></span></div>`;
 
 /* ---------- rendu facture ---------- */
 function renderDoc(){
@@ -559,9 +574,9 @@ function renderDoc(){
         <div class="words">Arrêtée ${pro?'la présente proforma':'la présente facture'} à la somme de :<br><b>${enLettres(t.tot,cur)}</b>.</div>
         <div class="sums">
           <div><span>Sous-total prestations</span><span>${money(t.sub,cur)}</span></div>
-          <div><span>Pénalités</span><span>${money(t.pen,cur)}</span></div>
+          ${t.pen > 0 ? `<div><span>Pénalités</span><span>${money(t.pen,cur)}</span></div>` : ''}
           <div class="big"><span>TOTAL</span><span>${money(t.tot,cur)}</span></div>
-          ${pro ? '' : `<div><span>Déjà payé</span><span>${money(S.paid,cur)}</span></div><div class="due"><span>Reste à payer</span><span>${money(t.due,cur)}</span></div>`}
+          ${pro ? '' : `${(Number(S.paid)||0) > 0 ? `<div><span>Déjà payé</span><span>${money(S.paid,cur)}</span></div>` : ''}${t.due > 0 ? `<div class="due"><span>Reste à payer</span><span>${money(t.due,cur)}</span></div>` : ''}`}
         </div>
       </div>
       ${pro ? `<div class="note">Proforma valable ${esc(S.val)} jours, jusqu'au ${fdate(addDays(S.date,S.val))}. Tarifs donnés sous réserve de disponibilité des places auprès de la compagnie. Ce document n'est pas une facture.</div>`
@@ -666,7 +681,7 @@ function onMove(e){
   const st = drag.st;
   st.mark.dx = Math.round(drag.dx + (e.clientX-drag.x)/drag.s);
   st.mark.dy = Math.round(drag.dy + (e.clientY-drag.y)/drag.s);
-  drag.m.style.transform = `translate(calc(-50% + ${st.mark.dx}px), ${st.mark.dy}px)`;
+  drag.m.style.transform = `translate(${st.mark.dx}px, ${st.mark.dy}px)`;
 }
 function onUp(){
   if(!drag) return;
@@ -946,10 +961,7 @@ function renderReport(){
       ${byDay}
       <div><p class="sect">Récapitulatif</p>${recap}</div>
       ${R.doc!=='FAC' ? '<div class="note">Les proformas sont des devis : leurs montants ne sont pas comptés comme ventes ni comme argent encaissé.</div>' : ''}
-      <div class="sig">
-        <div><div class="lineS">${SIG?`<img class="sign" src="${SIG}" alt="">`:''}</div>Établi par</div>
-        <div><div class="lineS">${R.sign ? markHtml(R.mark,'rep') : ''}</div>Visa du gérant</div>
-      </div>
+      ${sigPair('Établi par', R.sign, R.mark, 'rep', 'Visa du gérant', true)}
     </div>
     ${FOOT()}`;
   $('rexTag').hidden = !A.example;
@@ -982,43 +994,100 @@ function show(view){
 $('tabInv').onclick = ()=>show('inv'); $('tabRep').onclick = ()=>show('rep');
 
 /* ---------- export, image, impression ---------- */
-function exportNode(src){
-  const host = $('exportHost'); host.innerHTML='';
-  const c = $(src).cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('.no-export').forEach(n=>n.remove()); host.appendChild(c); return c;
+function freshClone(src){
+  const c = $(src).cloneNode(true); c.removeAttribute('id');
+  c.querySelectorAll('.no-export').forEach(n=>n.remove());
+  c.querySelectorAll('.ft-time').forEach(n=>n.textContent = nowStr());
+  return c;
 }
+function busy(msg){
+  $('modalTitle').textContent = msg; $('modalImg').hidden = true; $('modalHint').hidden = true;
+  $('modalBusy').hidden = false; $('modal').hidden = false;
+}
+function idle(){ $('modal').hidden = true; $('modalBusy').hidden = true; }
 const safe = s => String(s||'').replace(/[^\p{L}\p{N}]+/gu,'_');
-const pdfOpt = name => ({margin:0, filename: name+'.pdf', image:{type:'jpeg', quality:0.96}, html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff'}, jsPDF:{unit:'px', format:[794,1123], orientation:'portrait', hotfixes:['px_scaling']}, pagebreak:{mode:['css','legacy'], avoid:'tr'}});
-async function asImage(src, title, name){
-  if(typeof html2pdf==='undefined'){ toast('Le module image n\'a pas pu se charger. Vérifiez la connexion.'); return; }
-  toast('Préparation de l\'image…');
+const H2C = {scale:2, useCORS:true, backgroundColor:'#ffffff', scrollX:0, scrollY:0, windowWidth:794};
+async function atTop(fn){
+  const y = window.scrollY; window.scrollTo(0,0);
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  try{ return await fn(); } finally { window.scrollTo(0,y); $('exportHost').innerHTML=''; }
+}
+async function canvasOf(node, bg){
+  $('exportHost').innerHTML=''; $('exportHost').appendChild(node);
+  return html2pdf().set({html2canvas:Object.assign({}, H2C, bg===null?{backgroundColor:null}:{})}).from(node).toCanvas().get('canvas');
+}
+function needLib(){
+  if(typeof html2pdf==='undefined'){ toast('Le module n\'a pas pu se charger. Vérifiez la connexion internet.'); return false; }
+  return true;
+}
+async function asImage(src, title){
+  if(!needLib()) return;
+  busy('Préparation de l\'image…');
   try{
-    const img = await html2pdf().set(pdfOpt(name)).from(exportNode(src)).toImg().outputImg('datauristring');
-    $('modalImg').src = img; $('modalTitle').textContent = title; $('modal').hidden=false;
-  }catch(e){ toast('Impossible de créer l\'image.'); }
-  $('exportHost').innerHTML='';
+    const canvas = await atTop(()=>canvasOf(freshClone(src)));
+    const blob = await new Promise(r=>canvas.toBlob ? canvas.toBlob(r,'image/jpeg',0.92) : r(null));
+    const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/jpeg',0.92);
+    $('modalBusy').hidden = true; $('modalImg').hidden = false; $('modalHint').hidden = false;
+    $('modalImg').src = url; $('modalTitle').textContent = title;
+  }catch(e){ idle(); toast('Impossible de créer l\'image.'); }
+}
+/* PDF : contenu découpé en pages A4, bande de couleur en haut et barre bleue en bas de CHAQUE page */
+async function buildPdf(src){
+  return atTop(async ()=>{
+    const node = freshClone(src);
+    const foot = node.querySelector('.ft'); foot.remove();
+    const band = node.querySelector('.band'); if(band) band.remove();
+    node.style.minHeight = '0';
+    const fw = document.createElement('div'); fw.style.width='794px'; fw.appendChild(foot);
+    const fc = await canvasOf(fw);
+    const fh = Math.round(fc.height / fc.width * 794);
+    $('exportHost').innerHTML=''; $('exportHost').appendChild(node);
+    const pdf = await html2pdf().set({
+      margin:[20,0,fh+14,0], image:{type:'jpeg', quality:0.96}, html2canvas:H2C,
+      jsPDF:{unit:'px', format:[794,1123], orientation:'portrait', hotfixes:['px_scaling']},
+      pagebreak:{mode:['css'], avoid:['tr','.sig','.tot','.cl','.hd','.rbox','.stats','.note']}
+    }).from(node).toPdf().get('pdf');
+    const fimg = fc.toDataURL('image/jpeg', 0.95);
+    const n = pdf.internal.getNumberOfPages();
+    for(let i=1;i<=n;i++){
+      pdf.setPage(i);
+      pdf.setFillColor(214,58,47); pdf.rect(0,0,238,10,'F');
+      pdf.setFillColor(29,42,122); pdf.rect(238,0,556,10,'F');
+      pdf.addImage(fimg,'JPEG',0,1123-fh,794,fh);
+      if(n>1){ pdf.setFontSize(9); pdf.setTextColor(106,112,146); pdf.text(`Page ${i} / ${n}`, 746, 1123-fh-6, {align:'right'}); }
+    }
+    return pdf;
+  });
 }
 async function asPdf(src, name){
-  if(typeof html2pdf==='undefined'){ toast('Le module PDF n\'a pas pu se charger. Vérifiez la connexion.'); return; }
-  toast('Création du PDF…');
-  try{ await html2pdf().set(pdfOpt(name)).from(exportNode(src)).save(); }catch(e){ toast('Le téléchargement a été bloqué ici. Utilisez « Image pour WhatsApp ».'); }
-  $('exportHost').innerHTML='';
+  if(!needLib()) return;
+  busy('Création du PDF…');
+  try{ const pdf = await buildPdf(src); pdf.save(name+'.pdf'); idle(); }
+  catch(e){ idle(); toast('Le téléchargement a été bloqué ici. Utilisez « Image pour WhatsApp ».'); }
 }
+/* Impression : barre bleue fixée en bas de chaque page, contenu qui suit sans grand vide */
 function doPrint(src){
   const host = $('printHost'); host.innerHTML='';
-  const c = $(src).cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('.no-export').forEach(n=>n.remove()); host.appendChild(c);
-  setTimeout(()=>{ try{ window.print(); }catch(e){} }, 50);
+  const c = freshClone(src); c.style.minHeight='0';
+  const inn = c.querySelector('.in'), ft = c.querySelector('.ft');
+  const t = document.createElement('table'); t.className='ptable';
+  t.innerHTML = '<thead><tr><td><div style="height:16px"></div></td></tr></thead><tfoot><tr><td><div style="height:58px"></div></td></tr></tfoot><tbody><tr><td></td></tr></tbody>';
+  t.querySelector('tbody td').appendChild(inn);
+  c.insertBefore(t, ft);
+  host.appendChild(c);
+  setTimeout(()=>{ try{ window.print(); }catch(e){} }, 60);
 }
 addEventListener('afterprint', ()=>{ $('printHost').innerHTML=''; });
 const invName = () => `${S.num}_${safe(S.cName||'client')}`;
 const repName = () => `Rapport_${R.per==='day'?'journalier':R.per==='week'?'hebdomadaire':'mensuel'}_${R.date}`;
-$('bImg').onclick = ()=>asImage('doc', `${S.num} · ${S.cName||'client'}`, invName());
+$('bImg').onclick = ()=>asImage('doc', `${S.num} · ${S.cName||'client'}`);
 $('bPdf').onclick = ()=>asPdf('doc', invName());
 $('bPrint').onclick = ()=>doPrint('doc');
-$('rImg').onclick = ()=>asImage('rdoc', 'Rapport des ventes', repName());
+$('rImg').onclick = ()=>asImage('rdoc', 'Rapport des ventes');
 $('rPdf').onclick = ()=>asPdf('rdoc', repName());
 $('rPrint').onclick = ()=>doPrint('rdoc');
-$('modalClose').onclick = ()=>$('modal').hidden=true;
-$('modal').addEventListener('click', e=>{ if(e.target.id==='modal') $('modal').hidden=true; });
+$('modalClose').onclick = idle;
+$('modal').addEventListener('click', e=>{ if(e.target.id==='modal' && $('modalBusy').hidden) idle(); });
 
 /* ---------- démarrage ---------- */
 S.num = nextNum('FAC');
