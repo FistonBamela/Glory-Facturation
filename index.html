@@ -21,6 +21,7 @@
 :root[data-theme="dark"]{--bg:#0E1123; --panel:#171B33; --ink:#E9EBF7; --muted:#9CA2C4; --line:#2B3156; --field:#1E2340; --chip:#262C52; --link:#AFBAFF; color-scheme:dark}
 
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 body{background:var(--bg); color:var(--ink); font-family:var(--f-ui); font-size:14px; line-height:1.45}
 .top{background:var(--panel); border-bottom:1px solid var(--line)}
 .top-in{max-width:1320px; margin:0 auto; padding-block:12px; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); display:flex; align-items:center; gap:14px; flex-wrap:wrap}
@@ -122,13 +123,13 @@ details[open] summary{margin-bottom:12px}
 #printHost{display:none}
 @media print{
   @page{size:A4; margin:0}
+  html,body{margin:0 !important; padding:0 !important; background:#fff !important}
+  :root{padding:0 !important}
   body > *{display:none !important}
   #printHost{display:block !important}
-  #printHost .doc{box-shadow:none; width:100%; min-height:0}
-  #printHost .doc > .band{position:fixed; top:0; left:0; right:0}
-  #printHost .doc > .ft{position:fixed; bottom:0; left:0; right:0}
-  html,body{background:#fff !important}
-  :root{padding:0 !important}
+  #printHost .pg{width:100%; height:99vh; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; break-after:page; page-break-after:always}
+  #printHost .pg:last-child{break-after:auto; page-break-after:auto}
+  #printHost .pg img{display:block; width:auto; height:auto; max-width:100%; max-height:99vh}
 }
 
 /* ===== Documents (papier : couleurs fixes, identiques en clair et sombre) ===== */
@@ -136,9 +137,9 @@ details[open] summary{margin-bottom:12px}
 .doc .band{height:10px; background:linear-gradient(90deg,#D63A2F 0 30%,#1D2A7A 30% 100%)}
 .doc .in{padding:28px 48px 18px; display:flex; flex-direction:column; gap:16px; flex:1}
 .doc .hd{display:flex; justify-content:space-between; gap:24px; align-items:flex-start}
-.doc .hd img{width:200px; height:auto; display:block}
-.doc .ag{margin-top:8px; font-size:11.5px; color:#4A5072; line-height:1.55}
-.doc .ag b{color:#1D2A7A; font-size:12.5px}
+.doc .hd img{width:180px; height:auto; display:block}
+.doc .ag{margin-top:6px; font-size:10.5px; color:#4A5072; line-height:1.4; max-width:400px}
+.doc .ag b{color:#1D2A7A; font-size:11.5px}
 .doc .ttl{text-align:right}
 .doc .ttl h3{margin:0; font-family:var(--f-brand); font-size:34px; letter-spacing:1px; color:#1D2A7A; line-height:1}
 .doc .ttl h3.pro{color:#D63A2F}
@@ -174,7 +175,7 @@ details[open] summary{margin-bottom:12px}
 .doc .sums div{display:flex; justify-content:space-between; gap:10px; padding:6px 10px}
 .doc .sums .big{background:#1D2A7A; color:#fff; font-weight:700; font-size:15px; border-radius:6px; padding:10px; margin:4px 0}
 .doc .sums .due{color:#D63A2F; font-weight:700; border-top:1px solid #E1E4F0}
-.doc .note{font-size:11.5px; color:#4A5072; background:#FFF4F2; border-left:3px solid #D63A2F; padding:8px 12px; border-radius:4px}
+.doc .note{font-size:10.5px; font-style:italic; line-height:1.45; color:#4A5072; background:#FFF4F2; border-left:3px solid #D63A2F; padding:6px 12px; border-radius:4px}
 .doc .sig{display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding-top:2px; break-inside:avoid; page-break-inside:avoid}
 .doc .sbox{width:260px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font-size:11.5px; color:#4A5072; position:relative}
 .doc .sbox .space{height:70px; width:100%; position:relative}
@@ -186,7 +187,7 @@ details[open] summary{margin-bottom:12px}
 .doc .mark-hint{position:absolute; top:-26px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:10.5px; color:#fff; background:#1D2A7A; padding:2px 8px; border-radius:20px; opacity:0; transition:opacity .2s}
 .doc .mark:hover .mark-hint{opacity:1}
 .doc .sig .sign{position:absolute; left:50%; bottom:4px; transform:translateX(-50%); max-height:72px; max-width:170px}
-.doc .ft{background:#1D2A7A; color:#DDE2FF; font-size:10.5px; padding:10px 48px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.doc .ft{background:#1D2A7A; color:#DDE2FF; font-size:9.5px; line-height:1.3; padding:9px 48px; display:flex; justify-content:space-between; align-items:center; gap:12px; white-space:nowrap}
 .doc .ft b{color:#fff}
 .doc .wm{position:absolute; top:46%; left:50%; transform:translate(-50%,-50%) rotate(-28deg); font-family:var(--f-brand); font-size:120px; color:rgba(214,58,47,.08); pointer-events:none; white-space:nowrap}
 .doc .recap{display:grid; grid-template-columns:1fr 1fr; gap:14px; break-inside:avoid}
@@ -380,6 +381,7 @@ details[open] summary{margin-bottom:12px}
     <div class="busy" id="modalBusy" hidden><div class="spin"></div><span>Un instant…</span></div>
     <p class="hint" style="margin:0" id="modalHint">Appui long sur l'image pour l'enregistrer ou la partager sur WhatsApp.</p>
     <img id="modalImg" alt="Document en image">
+    <button type="button" class="btn primary" id="modalPrint" hidden>Imprimer</button>
     <button type="button" class="btn" id="modalClose">Fermer</button>
   </div>
 </div>
@@ -526,7 +528,7 @@ function headBlock(titleHtml, metaHtml, cls){
     </div>`;
 }
 const nowStr = () => { const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} à ${p(d.getHours())}:${p(d.getMinutes())}`; };
-const FOOT = () => `<div class="ft"><span><b>Billets d'avion</b> · national et international · <b>Transfert de colis</b> partout en RDC</span><span>${esc(agency.tel)} · Édité le <span class="ft-time">${nowStr()}</span></span></div>`;
+const FOOT = () => `<div class="ft"><span><b>Billets d'avion</b> · <b>Transfert de colis</b> partout en RDC · Tél. ${esc(agency.tel)}</span><span>Édité le <span class="ft-time">${nowStr()}</span></span></div>`;
 
 /* ---------- rendu facture ---------- */
 function renderDoc(){
@@ -579,7 +581,7 @@ function renderDoc(){
           ${pro ? '' : `${(Number(S.paid)||0) > 0 ? `<div><span>Déjà payé</span><span>${money(S.paid,cur)}</span></div>` : ''}${t.due > 0 ? `<div class="due"><span>Reste à payer</span><span>${money(t.due,cur)}</span></div>` : ''}`}
         </div>
       </div>
-      ${pro ? `<div class="note">Proforma valable ${esc(S.val)} jours, jusqu'au ${fdate(addDays(S.date,S.val))}. Tarifs donnés sous réserve de disponibilité des places auprès de la compagnie. Ce document n'est pas une facture.</div>`
+      ${pro ? `<div class="note">Proforma valable ${esc(S.val)} jours, jusqu'au ${fdate(addDays(S.date,S.val))}. Tarifs sous réserve de disponibilité des places auprès de la compagnie.<br>Ce document n'est pas une facture.</div>`
             : (S.pens.length || S.lines.some(l=>l.x) ? `<div class="note">Les billets annulés sont barrés et ne sont pas facturés. Les pénalités d'annulation sont à la charge du client.</div>` : '')}
       ${sigBlock(S)}
     </div>
@@ -993,7 +995,10 @@ function show(view){
 }
 $('tabInv').onclick = ()=>show('inv'); $('tabRep').onclick = ()=>show('rep');
 
-/* ---------- export, image, impression ---------- */
+/* ---------- export, image, impression ----------
+   Le document est photographié tel qu'il apparaît à l'écran, puis découpé en pages A4 :
+   rien ne bouge à l'impression. Bande de couleur en haut et barre bleue en bas de chaque page.
+   Si le contenu dépasse un peu une page (jusqu'à ~30 %), il est légèrement réduit pour tenir sur une seule. */
 function freshClone(src){
   const c = $(src).cloneNode(true); c.removeAttribute('id');
   c.querySelectorAll('.no-export').forEach(n=>n.remove());
@@ -1001,83 +1006,112 @@ function freshClone(src){
   return c;
 }
 function busy(msg){
-  $('modalTitle').textContent = msg; $('modalImg').hidden = true; $('modalHint').hidden = true;
+  $('modalTitle').textContent = msg; $('modalImg').hidden = true; $('modalHint').hidden = true; $('modalPrint').hidden = true;
   $('modalBusy').hidden = false; $('modal').hidden = false;
 }
-function idle(){ $('modal').hidden = true; $('modalBusy').hidden = true; }
+function idle(){ $('modal').hidden = true; $('modalBusy').hidden = true; $('modalPrint').hidden = true; }
 const safe = s => String(s||'').replace(/[^\p{L}\p{N}]+/gu,'_');
-const H2C = {scale:2, useCORS:true, backgroundColor:'#ffffff', scrollX:0, scrollY:0, windowWidth:794};
+const SC = 2;
+const H2C = {scale:SC, useCORS:true, backgroundColor:'#ffffff', scrollX:0, scrollY:0, windowWidth:794};
+function needLib(){
+  if(typeof html2pdf==='undefined'){ toast('Le module n\'a pas pu se charger. Vérifiez la connexion internet.'); return false; }
+  return true;
+}
 async function atTop(fn){
   const y = window.scrollY; window.scrollTo(0,0);
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   try{ return await fn(); } finally { window.scrollTo(0,y); $('exportHost').innerHTML=''; }
 }
-async function canvasOf(node, bg){
-  $('exportHost').innerHTML=''; $('exportHost').appendChild(node);
-  return html2pdf().set({html2canvas:Object.assign({}, H2C, bg===null?{backgroundColor:null}:{})}).from(node).toCanvas().get('canvas');
+const snap = node => html2pdf().set({margin:0, html2canvas:H2C}).from(node).toCanvas().get('canvas');
+async function buildPages(src){
+  return atTop(async ()=>{
+    const host = $('exportHost'); host.innerHTML='';
+    const node = freshClone(src); node.style.minHeight='0';
+    const ft = node.querySelector('.ft'); ft.remove();
+    const band = node.querySelector('.band'); if(band) band.remove();
+    const fw = document.createElement('div'); fw.className='doc'; fw.style.minHeight='0'; fw.appendChild(ft);
+    host.appendChild(fw);
+    const fc = await snap(fw);
+    host.innerHTML=''; host.appendChild(node);
+    const top = node.getBoundingClientRect().top, H = node.scrollHeight;
+    const brk = new Set([H]);
+    node.querySelectorAll('.in > *, tr, .rbox').forEach(el=>{ const r=el.getBoundingClientRect(); brk.add(Math.round(r.top-top)); brk.add(Math.round(r.bottom-top)); });
+    const breaks = [...brk].filter(v=>v>0 && v<=H).sort((a,b)=>a-b);
+    const cc = await snap(node);
+    const k = cc.width/794;                       // pixels du rendu par px CSS
+    const PW = 794*SC, PH = 1123*SC, BAND = 10*SC, TOPN = 26*SC, GAP = 8*SC;
+    const fh = Math.round(fc.height * PW / fc.width);
+    const avail1 = (PH - BAND - fh - GAP)/SC, availN = (PH - TOPN - fh - GAP)/SC;   // en px CSS
+    const newPage = ()=>{
+      const c = document.createElement('canvas'); c.width=PW; c.height=PH;
+      const x = c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,PW,PH);
+      x.fillStyle='#D63A2F'; x.fillRect(0,0,Math.round(PW*0.3),BAND);
+      x.fillStyle='#1D2A7A'; x.fillRect(Math.round(PW*0.3),0,PW-Math.round(PW*0.3),BAND);
+      x.drawImage(fc, 0, PH-fh, PW, fh);
+      return {c, x};
+    };
+    const pages = [];
+    if(H <= avail1*1.15){
+      const s = Math.min(1, avail1/H);
+      const {c,x} = newPage();
+      const dw = PW*s, dh = H*SC*s;
+      x.drawImage(cc, 0, 0, cc.width, H*k, (PW-dw)/2, BAND, dw, dh);
+      pages.push(c);
+    } else {
+      let y = 0, first = true;
+      while(H - y > 4){
+        const room = first ? avail1 : availN;
+        let b = H <= y + room ? H : 0;
+        if(!b){ for(const v of breaks){ if(v > y+60 && v <= y+room) b = v; } }
+        if(!b) b = Math.min(H, y+room);
+        const {c,x} = newPage();
+        x.drawImage(cc, 0, y*k, cc.width, (b-y)*k, 0, first?BAND:TOPN, PW, (b-y)*SC);
+        pages.push(c); y = b; first = false;
+      }
+    }
+    return pages;
+  });
 }
-function needLib(){
-  if(typeof html2pdf==='undefined'){ toast('Le module n\'a pas pu se charger. Vérifiez la connexion internet.'); return false; }
-  return true;
-}
+const toUrl = c => new Promise(r=>{
+  if(c.toBlob) c.toBlob(b=>r(b ? URL.createObjectURL(b) : c.toDataURL('image/jpeg',0.92)),'image/jpeg',0.92);
+  else r(c.toDataURL('image/jpeg',0.92));
+});
 async function asImage(src, title){
   if(!needLib()) return;
   busy('Préparation de l\'image…');
   try{
-    const canvas = await atTop(()=>canvasOf(freshClone(src)));
-    const blob = await new Promise(r=>canvas.toBlob ? canvas.toBlob(r,'image/jpeg',0.92) : r(null));
-    const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/jpeg',0.92);
-    $('modalBusy').hidden = true; $('modalImg').hidden = false; $('modalHint').hidden = false;
-    $('modalImg').src = url; $('modalTitle').textContent = title;
-  }catch(e){ idle(); toast('Impossible de créer l\'image.'); }
-}
-/* PDF : contenu découpé en pages A4, bande de couleur en haut et barre bleue en bas de CHAQUE page */
-async function buildPdf(src){
-  return atTop(async ()=>{
-    const node = freshClone(src);
-    const foot = node.querySelector('.ft'); foot.remove();
-    const band = node.querySelector('.band'); if(band) band.remove();
-    node.style.minHeight = '0';
-    const fw = document.createElement('div'); fw.style.width='794px'; fw.appendChild(foot);
-    const fc = await canvasOf(fw);
-    const fh = Math.round(fc.height / fc.width * 794);
-    $('exportHost').innerHTML=''; $('exportHost').appendChild(node);
-    const pdf = await html2pdf().set({
-      margin:[20,0,fh+14,0], image:{type:'jpeg', quality:0.96}, html2canvas:H2C,
-      jsPDF:{unit:'px', format:[794,1123], orientation:'portrait', hotfixes:['px_scaling']},
-      pagebreak:{mode:['css'], avoid:['tr','.sig','.tot','.cl','.hd','.rbox','.stats','.note']}
-    }).from(node).toPdf().get('pdf');
-    const fimg = fc.toDataURL('image/jpeg', 0.95);
-    const n = pdf.internal.getNumberOfPages();
-    for(let i=1;i<=n;i++){
-      pdf.setPage(i);
-      pdf.setFillColor(214,58,47); pdf.rect(0,0,238,10,'F');
-      pdf.setFillColor(29,42,122); pdf.rect(238,0,556,10,'F');
-      pdf.addImage(fimg,'JPEG',0,1123-fh,794,fh);
-      if(n>1){ pdf.setFontSize(9); pdf.setTextColor(106,112,146); pdf.text(`Page ${i} / ${n}`, 746, 1123-fh-6, {align:'right'}); }
+    const pages = await buildPages(src);
+    let out = pages[0];
+    if(pages.length>1){
+      out = document.createElement('canvas'); out.width = pages[0].width; out.height = pages.reduce((a,p)=>a+p.height+16,-16);
+      const x = out.getContext('2d'); x.fillStyle='#D9DCE8'; x.fillRect(0,0,out.width,out.height);
+      let y=0; pages.forEach(p=>{ x.drawImage(p,0,y); y+=p.height+16; });
     }
-    return pdf;
-  });
+    $('modalImg').src = await toUrl(out);
+    $('modalBusy').hidden = true; $('modalImg').hidden = false; $('modalHint').hidden = false; $('modalTitle').textContent = title;
+  }catch(e){ idle(); toast('Impossible de créer l\'image.'); }
 }
 async function asPdf(src, name){
   if(!needLib()) return;
   busy('Création du PDF…');
-  try{ const pdf = await buildPdf(src); pdf.save(name+'.pdf'); idle(); }
-  catch(e){ idle(); toast('Le téléchargement a été bloqué ici. Utilisez « Image pour WhatsApp ».'); }
+  try{
+    const pages = await buildPages(src);
+    const pdf = await html2pdf().set({margin:0, html2canvas:{scale:1}, jsPDF:{unit:'px', format:[794,1123], orientation:'portrait', hotfixes:['px_scaling']}}).from('<div></div>','string').toPdf().get('pdf');
+    while(pdf.internal.getNumberOfPages() > 1) pdf.deletePage(pdf.internal.getNumberOfPages());
+    pages.forEach((p,i)=>{ if(i>0) pdf.addPage([794,1123],'portrait'); pdf.setPage(i+1); pdf.addImage(p.toDataURL('image/jpeg',0.93),'JPEG',0,0,794,1123); });
+    pdf.save(name+'.pdf'); idle();
+  }catch(e){ idle(); toast('Le téléchargement a été bloqué ici. Utilisez « Image pour WhatsApp ».'); }
 }
-/* Impression : barre bleue fixée en bas de chaque page, contenu qui suit sans grand vide */
-function doPrint(src){
-  const host = $('printHost'); host.innerHTML='';
-  const c = freshClone(src); c.style.minHeight='0';
-  const inn = c.querySelector('.in'), ft = c.querySelector('.ft');
-  const t = document.createElement('table'); t.className='ptable';
-  t.innerHTML = '<thead><tr><td><div style="height:16px"></div></td></tr></thead><tfoot><tr><td><div style="height:58px"></div></td></tr></tfoot><tbody><tr><td></td></tr></tbody>';
-  t.querySelector('tbody td').appendChild(inn);
-  c.insertBefore(t, ft);
-  host.appendChild(c);
-  setTimeout(()=>{ try{ window.print(); }catch(e){} }, 60);
+async function doPrint(src){
+  if(!needLib()) return;
+  busy('Préparation de l\'impression…');
+  try{
+    const pages = await buildPages(src);
+    const host = $('printHost'); host.innerHTML='';
+    for(const p of pages){ const d=document.createElement('div'); d.className='pg'; const im=new Image(); im.src = await toUrl(p); d.appendChild(im); host.appendChild(d); }
+    $('modalBusy').hidden = true; $('modalTitle').textContent = `Prêt : ${pages.length} page${pages.length>1?'s':''}`; $('modalPrint').hidden = false;
+  }catch(e){ idle(); toast('Impossible de préparer l\'impression.'); }
 }
-addEventListener('afterprint', ()=>{ $('printHost').innerHTML=''; });
 const invName = () => `${S.num}_${safe(S.cName||'client')}`;
 const repName = () => `Rapport_${R.per==='day'?'journalier':R.per==='week'?'hebdomadaire':'mensuel'}_${R.date}`;
 $('bImg').onclick = ()=>asImage('doc', `${S.num} · ${S.cName||'client'}`);
@@ -1087,6 +1121,7 @@ $('rImg').onclick = ()=>asImage('rdoc', 'Rapport des ventes');
 $('rPdf').onclick = ()=>asPdf('rdoc', repName());
 $('rPrint').onclick = ()=>doPrint('rdoc');
 $('modalClose').onclick = idle;
+$('modalPrint').onclick = ()=>{ try{ window.print(); }catch(e){} };
 $('modal').addEventListener('click', e=>{ if(e.target.id==='modal' && $('modalBusy').hidden) idle(); });
 
 /* ---------- démarrage ---------- */
